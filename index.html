@@ -660,7 +660,7 @@ input[type="number"]{
   const API_URL = 'https://script.google.com/macros/s/AKfycbzMFFGLAiEQmLUQF7OwEguRnbkbpJdVsOTx1JG-TCLbbQaRjKVPqLwCzxMxAd5WmZfHPQ/exec';
 
   async function callApi(action, params) {
-    if (!API_URL || API_URL === 'https://script.google.com/macros/s/AKfycbzMFFGLAiEQmLUQF7OwEguRnbkbpJdVsOTx1JG-TCLbbQaRjKVPqLwCzxMxAd5WmZfHPQ/exec') {
+    if (!API_URL) {
       throw new Error('API_URL সেট করা হয়নি।');
     }
     const url = new URL(API_URL);
