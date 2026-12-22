@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<title>IFIC মুনাফা ক্যালকুলেটর</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<!--<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">-->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Tiro+Bangla:ital@0;1&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --green-dark:#0b5d3b; --green:#0f7a4d; --green-light:#e8f5ee;
+
+    --red:#c62828; --red-dark:#9e1f1f; --blue:#1a5fd0; --blue-dark:#12429a;
+    --ink:#1c2b24; --muted:#5c6b64; --border:#dfe6e2; --bg:#eef2ef; --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Tiro Bangla',serif;background:linear-gradient(180deg,#f4f7f5,var(--bg));color:var(--ink);display:flex;justify-content:center;padding:20px 16px;min-height:100vh;}
+  .card{width:100%;max-width:520px;background:var(--card);border-radius:22px;box-shadow:0 20px 50px -20px rgba(11,93,59,.25),0 2px 8px rgba(0,0,0,.04);padding:32px 28px 28px;}
+  .brand{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:18px;}
+  .brand-logo{height:48px;width:auto;object-fit:contain;display:none;}
+  .brand-text{text-align:left;}
+  .brand h1{font-family:'Roboto',sans-serif;font-size:24px;color:#cd0800;margin:0 0 4px;letter-spacing:.5px;}
+  .brand p{margin:0;font-size:15px;color:var(--green);font-weight:600;}
+  .divider{height:2px;background:linear-gradient(90deg,var(--green-dark),var(--green-light));border-radius:2px;margin:16px 0 20px;}
+  .banner{display:flex;align-items:center;gap:10px;background:linear-gradient(90deg,#fdecea,#eaf7ee);border-radius:14px;padding:12px 16px;font-size:24px;font-weight:600;justify-content:center; text-align:center;color:var(--red-dark);margin-bottom:14px;border:1px solid #f3d6d4;}
+  .banner .dot{width:8px;height:8px;border-radius:50%;background:var(--red);flex:0 0 auto;}
+  .counter{text-align:center;border:1.5px dashed var(--green);background:var(--green-light);color:var(--green-dark);border-radius:10px;padding:9px;font-size:15px;font-weight:600;margin-bottom:22px;}
+  label{display:block;font-weight:600;font-size:14.5px;margin-bottom:8px;color:var(--ink);}
+  .field{margin-bottom:18px;}
+  select,input[type="number"]{width:100%;padding:13px 14px;line-height:1.6;padding-top:12px;padding-bottom:8px; border-radius:12px;border:1.5px solid var(--border);font-family:inherit;font-size:17px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s,box-shadow .15s;appearance:none;-webkit-appearance:none;}
+  select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%235c6b64' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 16px center;padding-right:38px;}
+  select:focus,input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(15,122,77,.15);}
+  .amount-words{min-height:18px;margin-top:7px;font-size:14.5px;color:var(--green-dark);font-style:italic;}
+  .radio-row{display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--border);border-radius:12px;padding:13px 16px;margin-bottom:22px;flex-wrap:wrap;gap:8px;}
+  .radio-row span.rlabel{font-weight:600;font-size:14.5px;}
+  .radio-options{display:flex;gap:18px;}
+  .radio-options label{display:flex;align-items:center;gap:6px;font-weight:500;font-size:14px;margin:0;cursor:pointer;}
+  .radio-options input[type="radio"]{width:16px;height:16px;accent-color:var(--green);cursor:pointer;}
+  .btn-row{display:flex;gap:14px;margin-top:8px;}
+  button{flex:1;border:none;border-radius:12px;padding:15px;font-family:inherit;font-size:16px;font-weight:700;color:#fff;cursor:pointer;transition:transform .1s,filter .15s;}
+  button:hover{filter:brightness(1.06);}
+  button:active{transform:scale(.98);}
+  button:disabled{opacity:.6;cursor:not-allowed;}
+  .btn-calc{background:linear-gradient(180deg,var(--green),var(--green-dark));}
+  .btn-reset{background:linear-gradient(180deg,#e04b4b,var(--red-dark));}
+  .btn-save{background:linear-gradient(180deg,#e04b4b,var(--red-dark));}
+  .btn-share{background:linear-gradient(180deg,#2f74e6,var(--blue-dark));}
+  .loading{text-align:center;padding:40px 0;color:var(--muted);font-size:14px;}
+
+  input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button{
+  -webkit-appearance:none;
+  margin:0;
+}
+input[type="number"]{
+    -moz-appearance:textfield;
+}
+
+  /* ---- Receipt card ---- */
+  #receiptWrap{margin-top:24px;display:none;}
+  #receiptWrap.show{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+  #receipt{
+    background:#fff;
+    border:3px solid var(--green);
+    border-radius:16px;
+    padding:24px 22px 18px;
+  }
+  #receipt .rBank{font-family:'Playfair Display',serif;font-size:24px;color:var(--red);text-align:center;margin:0 0 4px;font-weight:700;}
+  #receipt .rProduct{font-size:16px;color:var(--green-dark);text-align:center;margin:0 0 4px;font-weight:700;}
+  #receipt .rDate{font-size:12.5px;color:var(--ink);text-align:center;margin:0 0 12px;}
+  #receipt .rLine{height:2px;background:var(--red);border:none;margin:0 0 14px;}
+  #receipt .rRow{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;margin-bottom:10px;}
+  #receipt .rRow b{font-size:14px;}
+  #receipt .rDash{border:none;border-top:1.5px dashed var(--green);margin:14px 0;}
+  #receipt .rNetLabel{text-align:center;font-size:16px;color:var(--green-dark);margin:0 0 6px;}
+  #receipt .rNetAmount{text-align:center;font-size:28px;font-weight:800;color:var(--green-dark);margin:0 0 10px;}
+  #receipt .rWords{text-align:center;font-size:14.5px;color:var(--red);font-style:italic;margin:0 0 14px;}
+  #receipt .rFooter{text-align:center;font-size:11.5px;color:var(--muted);border-top:1px solid var(--border);padding-top:10px;margin-top:4px;}
+  #receipt .rDisclaimer{text-align:center;font-size:10.5px;color:#9aa39d;font-style:italic;margin-top:6px;}
+
+  /* DARK TECH THEME */
+  :root{
+    --d-text:#e8ebf0; --d-muted:#8a94a3; --d-gold:#d4a843; --d-gold-soft:#f6d98a; --d-teal:#5eead4;
+  }
+  ::selection{background:rgba(212,168,67,.35);color:#fff;}
+
+  body{
+    font-family:'Inter','Noto Sans Bengali','Hind Siliguri',sans-serif;
+    color:var(--d-text);
+    background:
+      radial-gradient(900px 520px at 12% -10%, rgba(212,168,67,.16), transparent 60%),
+      radial-gradient(800px 520px at 100% 110%, rgba(45,212,191,.11), transparent 60%),
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0/46px 46px,
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0/46px 46px,
+      #0a0c10;
+    background-attachment:fixed;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;
+    background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='600' viewBox='0 0 1200 600'><path d='M0 430 L120 385 L220 415 L340 300 L450 345 L560 220 L680 272 L790 160 L910 212 L1030 120 L1200 172' fill='none' stroke='%23d4a843' stroke-opacity='.4' stroke-width='2'/><path d='M0 490 L140 455 L260 475 L380 405 L500 435 L620 345 L740 385 L860 292 L980 325 L1100 245 L1200 275' fill='none' stroke='%232dd4bf' stroke-opacity='.3' stroke-width='2'/></svg>") center bottom/cover no-repeat;
+  }
+
+  /* glass card */
+  .card{
+    position:relative;z-index:1;
+    background:linear-gradient(180deg,rgba(26,29,36,.80),rgba(13,15,19,.86));
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:24px;
+    box-shadow:0 30px 80px -30px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.06);
+    -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+  }
+
+  /* header */
+  .brand h1{
+    font-family:'Inter','Noto Sans Bengali',sans-serif;font-weight:800;
+    background:linear-gradient(90deg,#fff3c9,#ebc45e 55%,#d4a843);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:transparent;
+  }
+  .brand p{color:var(--d-teal);}
+  .divider{background:linear-gradient(90deg,transparent,rgba(212,168,67,.75),transparent);}
+
+  .banner{
+    background:linear-gradient(90deg,rgba(212,168,67,.15),rgba(45,212,191,.08));
+    border:1px solid rgba(212,168,67,.38);
+    color:var(--d-gold-soft);
+    text-shadow:0 0 18px rgba(212,168,67,.4);
+  }
+  .counter{
+    background:rgba(45,212,191,.07);
+    border:1.5px dashed rgba(94,234,212,.45);
+    color:#7ee7da;
+  }
+
+  /* form */
+  .card label{color:#f1f3f6;}
+  select,input[type="number"]{
+    background-color:rgba(7,9,12,.72);
+    border:1px solid rgba(255,255,255,.11);
+    border-radius:14px;
+    color:var(--d-text);
+    color-scheme:dark;
+  }
+  input[type="number"]::placeholder{color:#5f6978;}
+  select:focus,input:focus{
+    border-color:var(--d-gold);
+    box-shadow:0 0 0 3px rgba(212,168,67,.18),0 0 26px -6px rgba(212,168,67,.4);
+  }
+  select{
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9'><path d='M1 1l6 6 6-6' stroke='%23d4a843' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  }
+  select option{background:#12151a;color:var(--d-text);}
+  select:disabled{opacity:.55;}
+  .amount-words{color:#7ee7da;}
+
+  .radio-row{
+    background:rgba(255,255,255,.03);
+    border:1px solid rgba(255,255,255,.09);
+    border-radius:14px;
+  }
+  .radio-options input[type="radio"]{accent-color:var(--d-gold);}
+
+  /* buttons */
+  button{border-radius:14px;}
+  .btn-calc{
+    background:linear-gradient(135deg,#ffe9a8 0%,#efc965 45%,#d4a843 100%);
+    color:#1a1405;border:1px solid rgba(255,230,160,.65);
+    box-shadow:0 10px 30px -10px rgba(212,168,67,.7);
+  }
+  .btn-reset{
+    background:rgba(255,255,255,.05);color:var(--d-text);
+    border:1px solid rgba(255,255,255,.14);
+  }
+  .btn-save{
+    background:rgba(255,255,255,.05);color:var(--d-gold-soft);
+    border:1px solid rgba(212,168,67,.5);
+  }
+  .btn-share{
+    background:linear-gradient(135deg,#22d3ee,#3b82f6);color:#04121c;
+    border:1px solid transparent;
+    box-shadow:0 10px 30px -12px rgba(34,211,238,.6);
+  }
+  .btn-reset:hover,.btn-save:hover{background:rgba(255,255,255,.1);filter:none;}
+
+  .loading{color:var(--d-muted);}
+  .note{color:#6f7a89 !important;}
+
+  /* keep the receipt readable (it uses the original light colours) */
+  #receipt{color:#1c2b24;}
+
+
+
+  /* =====================================================================
+     EMI CALCULATOR — paste at the very END of your style block
+     (after the dark theme CSS), just above the closing style tag.
+     ===================================================================== */
+  .card{transition:max-width .35s ease;}
+  #app.emi-mode{max-width:1000px;}
+
+  /* tab switcher */
+  .view-tabs{
+    display:flex;gap:6px;padding:5px;margin:0 0 18px;
+    background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;
+  }
+  .view-tabs .view-tab{
+    flex:1;padding:11px 10px;border-radius:12px;border:1px solid transparent;
+    background:transparent;color:#9aa4b2;font-size:15px;font-weight:700;box-shadow:none;
+  }
+  .view-tabs .view-tab:hover{color:#e8ebf0;filter:none;}
+  .view-tabs .view-tab.active{
+    background:linear-gradient(135deg,#ffe9a8 0%,#efc965 45%,#d4a843 100%);
+    color:#1a1405;box-shadow:0 8px 24px -10px rgba(212,168,67,.7);
+  }
+
+  /* ---- EMI view ---- */
+  .emi-view{
+    --e-gold:#d4a843; --e-gold-soft:#f6d98a; --e-teal:#2dd4bf; --e-rose:#fb7185;
+    --e-text:#e8ebf0; --e-muted:#8a94a3; --e-line:rgba(255,255,255,.09);
+    color:var(--e-text);
+  }
+  .emi-view .emi-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-bottom:16px;}
+  .emi-view .emi-panel{
+    background:rgba(255,255,255,.03);border:1px solid var(--e-line);
+    border-radius:18px;padding:18px;
+  }
+  .emi-view .emi-panel-title{font-size:15px;font-weight:700;color:#f1f3f6;margin:0 0 2px;}
+  .emi-view .emi-panel-sub{font-size:12.5px;color:var(--e-muted);margin:0 0 14px;}
+
+  /* controls */
+  .emi-view .emi-ctl{padding:14px 14px 16px;border:1px solid var(--e-line);border-radius:14px;background:rgba(7,9,12,.35);margin-bottom:12px;}
+  .emi-view .emi-ctl:last-child{margin-bottom:0;}
+  .emi-view .emi-ctl-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;}
+  .emi-view .emi-ctl-top label{margin:0;font-size:14.5px;color:#f1f3f6;}
+  .emi-view .emi-numwrap{display:flex;align-items:center;gap:7px;margin-left:auto;}
+  .emi-view .emi-unit-tag{font-size:13px;color:var(--e-muted);font-weight:600;}
+  .emi-view input.emi-num{
+    width:132px;padding:8px 12px;line-height:1.3;font-size:16px;font-weight:600;text-align:right;
+    border-radius:10px;
+  }
+  .emi-view .emi-words{min-height:16px;margin:-6px 0 12px;font-size:12.5px;color:#7ee7da;font-style:italic;text-align:right;}
+
+  /* segmented toggles (Years/Months, Yearly/Monthly) */
+  .emi-view .emi-seg{display:inline-flex;padding:3px;gap:2px;background:rgba(255,255,255,.05);border:1px solid var(--e-line);border-radius:10px;}
+  .emi-view .emi-seg button{
+    flex:none;padding:5px 12px;border-radius:8px;border:none;background:transparent;
+    color:var(--e-muted);font-size:13px;font-weight:700;box-shadow:none;
+  }
+  .emi-view .emi-seg button:hover{color:var(--e-text);filter:none;}
+  .emi-view .emi-seg button.active{background:var(--e-gold);color:#1a1405;}
+
+  /* sliders */
+  .emi-view input.emi-range{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;margin:0;cursor:pointer;--fill:0%;padding:0;border:none;box-shadow:none;}
+  .emi-view input.emi-range:focus{box-shadow:none;}
+  .emi-view input.emi-range::-webkit-slider-runnable-track{
+    height:6px;border-radius:999px;
+    background:linear-gradient(90deg,var(--e-gold) var(--fill),rgba(255,255,255,.13) var(--fill));
+  }
+  .emi-view input.emi-range::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;
+    background:#fff3c9;border:3px solid var(--e-gold);
+    box-shadow:0 0 0 5px rgba(212,168,67,.16),0 2px 8px rgba(0,0,0,.6);
+  }
+  .emi-view input.emi-range::-moz-range-track{height:6px;border-radius:999px;background:rgba(255,255,255,.13);}
+  .emi-view input.emi-range::-moz-range-progress{height:6px;border-radius:999px;background:var(--e-gold);}
+  .emi-view input.emi-range::-moz-range-thumb{
+    width:14px;height:14px;border-radius:50%;background:#fff3c9;border:3px solid var(--e-gold);
+    box-shadow:0 0 0 5px rgba(212,168,67,.16),0 2px 8px rgba(0,0,0,.6);
+  }
+  .emi-view .emi-range-scale{display:flex;justify-content:space-between;font-size:11.5px;color:#667080;margin-top:6px;}
+
+  /* result hero */
+  .emi-view .emi-result{display:flex;flex-direction:column;gap:14px;height:100%;}
+  .emi-view .emi-hero{
+    text-align:center;padding:22px 14px;border-radius:16px;
+    background:radial-gradient(120% 140% at 50% 0%,rgba(212,168,67,.20),rgba(212,168,67,.04) 60%),rgba(7,9,12,.4);
+    border:1px solid rgba(212,168,67,.35);
+  }
+  .emi-view .emi-hero small{display:block;font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--e-gold-soft);margin-bottom:8px;}
+  .emi-view .emi-hero b{
+    display:block;font-size:40px;line-height:1.15;font-weight:800;
+    background:linear-gradient(90deg,#fff3c9,#ebc45e 60%,#d4a843);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+  }
+  .emi-view .emi-hero em{display:block;font-style:normal;font-size:12.5px;color:var(--e-muted);margin-top:8px;}
+  .emi-view .emi-hero{flex:1.3;display:flex;flex-direction:column;justify-content:center;}
+  .emi-view .emi-stat{
+    flex:1;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:15px 16px;border-radius:14px;border:1px solid var(--e-line);background:rgba(255,255,255,.03);
+  }
+  .emi-view .emi-stat span{font-size:13px;color:#c4cbd6;font-weight:600;}
+  .emi-view .emi-stat b{font-size:18px;font-weight:800;}
+  .emi-view .emi-stat.int b{color:var(--e-rose);}
+  .emi-view .emi-stat.tot b{color:#fff;}
+
+  /* breakup panel: small donut + legend */
+  .emi-view .emi-breakup{display:flex;align-items:center;gap:26px;flex-wrap:wrap;justify-content:center;}
+  .emi-view .emi-donut{position:relative;width:164px;height:164px;flex:none;}
+  .emi-view .emi-donut svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible;}
+  .emi-view .emi-donut circle{fill:none;stroke-width:13;transition:stroke-dasharray .6s ease,stroke-width .18s ease;cursor:pointer;}
+  .emi-view .emi-donut .track{stroke:rgba(255,255,255,.06);cursor:default;}
+  .emi-view .emi-donut .seg-p{stroke:var(--e-teal);filter:drop-shadow(0 0 6px rgba(45,212,191,.35));}
+  .emi-view .emi-donut .seg-i{stroke:var(--e-rose);filter:drop-shadow(0 0 6px rgba(251,113,133,.35));}
+  .emi-view .emi-donut .seg-p:hover,.emi-view .emi-donut .seg-i:hover{stroke-width:17;}
+  .emi-view .emi-donut-center{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;pointer-events:none;padding:0 28px;
+  }
+  .emi-view .emi-donut-center small{font-size:11.5px;color:var(--e-muted);font-weight:600;}
+  .emi-view .emi-donut-center b{font-size:17px;font-weight:800;color:#fff;line-height:1.25;}
+  .emi-view .emi-donut-center i{font-style:normal;font-size:11.5px;color:var(--e-gold-soft);font-weight:600;}
+  .emi-view .emi-legend{display:flex;flex-direction:column;gap:10px;min-width:260px;flex:1;max-width:380px;}
+  .emi-view .emi-leg{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;
+    border:1px solid var(--e-line);background:rgba(255,255,255,.03);
+  }
+  .emi-view .emi-leg .dot{width:11px;height:11px;border-radius:50%;flex:none;}
+  .emi-view .emi-leg.p .dot{background:var(--e-teal);box-shadow:0 0 10px rgba(45,212,191,.6);}
+  .emi-view .emi-leg.i .dot{background:var(--e-rose);box-shadow:0 0 10px rgba(251,113,133,.6);}
+  .emi-view .emi-leg .nm{flex:1;font-size:14px;font-weight:600;color:#d7dce4;}
+  .emi-view .emi-leg .val{text-align:right;line-height:1.35;}
+  .emi-view .emi-leg .val b{display:block;font-size:15px;color:#fff;}
+  .emi-view .emi-leg .val span{font-size:12px;color:var(--e-muted);}
+
+  /* amortization */
+  .emi-view .emi-sched-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .emi-view .emi-table-wrap{max-height:380px;overflow:auto;border:1px solid var(--e-line);border-radius:14px;}
+  .emi-view table.emi-table{width:100%;border-collapse:collapse;min-width:640px;font-size:14px;}
+  .emi-view .emi-table th{
+    position:sticky;top:0;z-index:1;background:#171a21;color:#aab3c0;
+    font-size:12.5px;font-weight:700;text-align:right;padding:11px 14px;border-bottom:1px solid var(--e-line);white-space:nowrap;
+  }
+  .emi-view .emi-table td{text-align:right;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap;color:#c9d0da;}
+  .emi-view .emi-table th:first-child,.emi-view .emi-table td:first-child{text-align:left;font-weight:700;color:#f1f3f6;}
+  .emi-view .emi-table td:first-child{position:sticky;left:0;z-index:1;background:#15181e;}
+  .emi-view .emi-table th:first-child{left:0;z-index:2;}
+  .emi-view .emi-table tbody tr:nth-child(even){background:rgba(255,255,255,.02);}
+  .emi-view .emi-table tbody tr:hover{background:rgba(212,168,67,.07);}
+  .emi-view .emi-table td.c-emi{color:var(--e-gold-soft);}
+  .emi-view .emi-table td.c-pr{color:var(--e-teal);}
+  .emi-view .emi-table td.c-int{color:var(--e-rose);}
+  .emi-view .emi-table td.c-close{color:#fff;font-weight:700;}
+  .emi-view .emi-empty{padding:26px;text-align:center;color:var(--e-muted);font-size:14px;}
+
+  @media (max-width:820px){
+    .emi-view .emi-grid{grid-template-columns:1fr;}
+    .emi-view .emi-hero b{font-size:34px;}
+  }
+  @media (max-width:520px){
+    .emi-view .emi-panel{padding:14px;}
+    .emi-view .emi-ctl{padding:12px 12px 14px;}
+    .emi-view .emi-donut{width:150px;height:150px;}
+  }
+
+  /*Dark Receipt card*/
+
+    #receipt{
+    background:#101318;
+    border:2px solid #d4a843;
+    color:#e8ebf0;
+  }
+  #receipt .rBank{color:#efc965;}
+  #receipt .rProduct{color:#f1f3f6;}
+  #receipt .rDate{color:#8a94a3;}
+  #receipt .rLine{background:#d4a843;}
+  #receipt .rRow{color:#c4cbd6;}
+  #receipt .rRow b{color:#ffffff;}
+  #receipt .rDash{border-top:1.5px dashed rgba(212,168,67,.55);}
+  #receipt .rNetLabel{color:#f6d98a;}
+  #receipt .rNetAmount{color:#efc965;}
+  #receipt .rWords{color:#7ee7da;}
+  #receipt .rFooter{color:#8a94a3;border-top:1px solid rgba(255,255,255,.12);}
+  #receipt .rDisclaimer{color:#6f7a89;}
+
+  /* CHATBOT */
+  .cb-fab{
+    position:fixed;right:18px;bottom:18px;z-index:1000;flex:none;
+    width:60px;height:60px;padding:0;border-radius:50%;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#ffe9a8 0%,#efc965 45%,#d4a843 100%);
+    color:#1a1405;border:1px solid rgba(255,230,160,.65);
+    box-shadow:0 14px 34px -10px rgba(212,168,67,.8),0 0 0 6px rgba(212,168,67,.12);
+    transition:transform .2s ease;
+  }
+  .cb-fab:hover{transform:scale(1.06);}
+  .cb-fab svg{width:28px;height:28px;}
+  .cb-panel{
+    position:fixed;right:18px;bottom:92px;z-index:1000;
+    width:380px;max-width:calc(100vw - 24px);
+    height:560px;max-height:calc(100vh - 120px);
+    display:none;flex-direction:column;overflow:hidden;
+    background:linear-gradient(180deg,#1a1d24,#0d0f13);
+    border:1px solid rgba(255,255,255,.11);border-radius:22px;
+    box-shadow:0 30px 80px -20px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.06);
+    color:#e8ebf0;
+  }
+  .cb-panel.open{display:flex;animation:cbIn .22s ease;}
+  @keyframes cbIn{from{opacity:0;transform:translateY(12px) scale(.98);}to{opacity:1;transform:none;}}
+
+  .cb-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08);background:#1d2027;}
+  .cb-avatar{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#ffe9a8,#d4a843);color:#1a1405;}
+  .cb-avatar svg{width:21px;height:21px;}
+  .cb-title{flex:1;min-width:0;line-height:1.35;}
+  .cb-title b{display:block;font-size:15px;color:#fff;}
+  .cb-title span{font-size:12px;color:#8a94a3;}
+  .cb-panel .cb-close{
+    flex:none;width:32px;height:32px;padding:0;border-radius:10px;font-size:20px;line-height:1;
+    background:rgba(255,255,255,.06);color:#c4cbd6;border:1px solid rgba(255,255,255,.1);box-shadow:none;
+  }
+  .cb-panel .cb-close:hover{background:rgba(255,255,255,.12);filter:none;}
+
+  .cb-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;}
+  .cb-msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:14.5px;line-height:1.6;word-wrap:break-word;overflow-wrap:anywhere;animation:cbIn .18s ease;}
+  .cb-msg.bot{align-self:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-top-left-radius:6px;color:#e8ebf0;}
+  .cb-msg.user{align-self:flex-end;background:linear-gradient(135deg,#ffe9a8,#efc965 50%,#d4a843);color:#1a1405;font-weight:600;border-top-right-radius:6px;}
+  .cb-msg a{color:#f6d98a;text-decoration:underline;}
+  .cb-msg b{color:#fff;}
+  .cb-msg .cb-sub{margin:8px 0 4px;font-size:12.5px;color:#f6d98a;font-weight:700;}
+  .cb-msg .cb-line{position:relative;padding:3px 0 3px 16px;color:#d7dce4;}
+  .cb-msg .cb-line::before{content:"";position:absolute;left:3px;top:.95em;width:6px;height:6px;border-radius:50%;background:#d4a843;}
+
+  .cb-msg .cb-inline{color:#d7dce4;font-size:13.5px;line-height:1.75;}
+
+  .cb-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px;}
+  .cb-panel .cb-chip{
+    flex:none;padding:7px 12px;border-radius:999px;font-size:13px;font-weight:600;
+    background:rgba(212,168,67,.09);color:#f6d98a;border:1px solid rgba(212,168,67,.45);box-shadow:none;text-align:left;
+  }
+  .cb-panel .cb-chip:hover{background:rgba(212,168,67,.2);filter:none;}
+
+  .cb-typing{align-self:flex-start;display:flex;gap:5px;padding:13px 16px;border-radius:16px;border-top-left-radius:6px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);}
+  .cb-typing i{width:7px;height:7px;border-radius:50%;background:#8a94a3;animation:cbDot 1s infinite ease-in-out;}
+  .cb-typing i:nth-child(2){animation-delay:.15s;} .cb-typing i:nth-child(3){animation-delay:.3s;}
+  @keyframes cbDot{0%,80%,100%{opacity:.25;transform:translateY(0);}40%{opacity:1;transform:translateY(-4px);}}
+
+  .cb-inputbar{display:flex;gap:8px;padding:12px 12px 6px;border-top:1px solid rgba(255,255,255,.08);background:#0b0d10;}
+  .cb-inputbar input{
+    flex:1;min-width:0;padding:11px 14px;border-radius:14px;font-size:15px;font-family:inherit;
+    background:rgba(7,9,12,.75);color:#e8ebf0;border:1px solid rgba(255,255,255,.12);outline:none;color-scheme:dark;
+  }
+  .cb-inputbar input::placeholder{color:#5f6978;}
+  .cb-inputbar input:focus{border-color:#d4a843;box-shadow:0 0 0 3px rgba(212,168,67,.18);}
+  .cb-panel .cb-send{
+    flex:none;width:46px;padding:0;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#ffe9a8,#efc965 50%,#d4a843);color:#1a1405;border:1px solid rgba(255,230,160,.6);box-shadow:none;
+  }
+  .cb-panel .cb-send svg{width:20px;height:20px;}
+  .cb-note{padding:0 14px 10px;background:#0b0d10;font-size:11px;color:#6f7a89;text-align:center;}
+
+  @media (max-width:520px){
+    .cb-panel{left:10px;right:10px;width:auto;max-width:none;bottom:88px;height:calc(100vh - 110px);max-height:none;}
+    .cb-fab{right:14px;bottom:14px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="card" id="app">
+  <div class="loading" id="loadingMsg">লোড হচ্ছে…</div>
+</div>
+
+<template id="mainTemplate">
+  <div class="brand">
+    <img id="brandLogo" class="brand-logo" alt="">
+    <div class="brand-text">
+      <h1 id="bankName"></h1>
+      <p id="tagline"></p>
+    </div>
+  </div>
+  <div class="divider"></div>
+    <div class="view-tabs" id="viewTabs">
+    <button type="button" class="view-tab active" data-view="profit">মুনাফা ক্যালকুলেটর</button>
+    <button type="button" class="view-tab" data-view="emi">EMI ক্যালকুলেটর</button>
+  </div>
+  <div class="banner"> <span id="bannerText"></span> </div>
+  <div class="counter">ব্যবহারকারীর সংখ্যা: <span id="counterVal">-</span> জন</div>
+
+  <div id="profitView">
+
+  <div class="field">
+    <label for="product">প্রোডাক্ট বা স্কিমসমূহ:</label>
+    <select id="product"></select>
+  </div>
+  <div class="field" id="amountField">
+    <label for="amount" id="amountLabel">বিনিয়োগের পরিমাণ:</label>
+    <input type="number" id="amount" placeholder="টাকার পরিমাণ লিখুন" min="0" inputmode="numeric">
+    <div class="amount-words" id="amountWords"></div>
+  </div>
+  <div class="field" id="initialAmountField" style="display:none;">
+    <label for="initialAmount">প্রাথমিক জমা:</label>
+    <input type="number" id="initialAmount" placeholder="প্রাথমিক জমার পরিমাণ লিখুন" min="0" inputmode="numeric">
+  </div>
+  <div class="field" id="targetAmountField" style="display:none;">
+    <label for="targetAmount">টার্গেট পরিমাণ (মেয়াদ শেষে):</label>
+    <input type="number" id="targetAmount" placeholder="মেয়াদ শেষে কত টাকা পেতে চান তা লিখুন" min="0" inputmode="numeric">
+  </div>
+  <div class="field">
+    <label for="tenure">মেয়াদ ও মুনাফার হার:</label>
+    <select id="tenure"></select>
+  </div>
+  <div class="radio-row" id="tinRow">
+    <span class="rlabel">টিন (TIN) সার্টিফিকেট:</span>
+    <div class="radio-options">
+      <label><input type="radio" name="tin" value="yes" checked> <span id="tinYesLabel"></span></label>
+      <label><input type="radio" name="tin" value="no"> <span id="tinNoLabel"></span></label>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-calc" id="calcBtn">হিসাব করুন</button>
+    <button class="btn-reset" id="resetBtn">রিসেট</button>
+  </div>
+
+  <!-- Receipt card, generated after calculation -->
+  <div id="receiptWrap">
+    <div id="receipt">
+      <p class="rBank" id="rBankName"></p>
+      <p class="rProduct" id="rProductName"></p>
+      <p class="rDate" id="rDate"></p>
+      <hr class="rLine">
+      <div class="rRow" id="rInitialAmountRow" style="display:none;"><span>প্রাথমিক জমা:</span><b id="rInitialAmount">-</b></div>
+      <div class="rRow" id="rTargetAmountRow" style="display:none;"><span>টার্গেট পরিমাণ:</span><b id="rTargetAmount">-</b></div>
+      <div class="rRow"><span id="rPrincipalLabel">মূল টাকা:</span><b id="rPrincipal">-</b></div>
+      <div class="rRow" id="rTotalDepositRow" style="display:none;"><span id="rTotalDepositLabel" style="color: #12d785;font-weight: bold;">মোট জমা:</span><b id="rTotalDeposit" style="color: #12d785;font-weight: bold;">-</b></div>
+      <div class="rRow"><span>বিনিয়োগের মেয়াদ:</span><b id="rTenure">-</b></div>
+      <div class="rRow"><span>মুনাফার হার:</span><b id="rRate">-</b></div>
+      <div class="rRow" id="rGrossInterestRow" style="display:none;"><span style="color: #12d785;font-weight: bold;">মোট মুনাফা (কর সহ):</span><b id="rGrossInterest" style="color: #12d785;font-weight: bold;">-</b></div>
+      <div class="rRow" id="rTaxRow" style="display:none;"><span>সরকার কর্তৃক কর কর্তন:</span><b id="rTaxAmount">-</b></div>
+      <hr class="rDash">
+      <p class="rNetLabel" id="rNetLabel">মেয়াদ শেষে নিট মুনাফা পাবেন:</p>
+      <p class="rNetAmount" id="rNetAmount">-</p>
+      <p class="rWords" id="rWords"></p>
+      <p class="rFooter" id="rFooter"></p>
+      <p class="rDisclaimer" id="rDisclaimer"></p>
+    </div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn-save" id="saveBtn">সেভ করুন</button>
+      <button class="btn-share" id="shareBtn">শেয়ার করুন</button>
+    </div>
+  </div>
+
+  </div>
+
+<div id="emiView" class="emi-view" style="display:none;">
+    <div class="emi-grid">
+      <!-- inputs -->
+      <div class="emi-panel">
+        <p class="emi-panel-title">ঋণের তথ্য দিন</p>
+        <p class="emi-panel-sub">স্লাইডার টানুন অথবা সরাসরি সংখ্যা লিখুন</p>
+
+        <div class="emi-ctl">
+          <div class="emi-ctl-top">
+            <label for="emiPrincipal">ঋণের পরিমাণ (Principal)</label>
+            <div class="emi-numwrap"><span class="emi-unit-tag">৳</span>
+              <input type="number" class="emi-num" id="emiPrincipal" value="500000" min="1000" step="1000" inputmode="numeric"></div>
+          </div>
+          <div class="emi-words" id="emiPrincipalWords"></div>
+          <input type="range" class="emi-range" id="emiPrincipalRange" min="10000" max="10000000" step="10000" value="500000" aria-label="ঋণের পরিমাণ">
+          <div class="emi-range-scale"><span>১০ হাজার</span><span>১ কোটি</span></div>
+        </div>
+
+        <div class="emi-ctl">
+          <div class="emi-ctl-top">
+            <label for="emiRate">সুদের হার (বার্ষিক)</label>
+            <div class="emi-numwrap">
+              <input type="number" class="emi-num" id="emiRate" value="12" min="0" max="100" step="0.1" inputmode="decimal">
+              <span class="emi-unit-tag">%</span></div>
+          </div>
+          <input type="range" class="emi-range" id="emiRateRange" min="1" max="30" step="0.1" value="12" aria-label="সুদের হার">
+          <div class="emi-range-scale"><span>১%</span><span>৩০%</span></div>
+        </div>
+
+        <div class="emi-ctl">
+          <div class="emi-ctl-top">
+            <label for="emiTenure" id="emiTenureLabel">মেয়াদ</label>
+            <div class="emi-numwrap">
+              <input type="number" class="emi-num" id="emiTenure" value="5" min="1" step="1" inputmode="decimal" style="width:84px;">
+              <div class="emi-seg" id="emiUnitSeg">
+                <button type="button" class="active" data-unit="years">বছর</button>
+                <button type="button" data-unit="months">মাস</button>
+              </div>
+            </div>
+          </div>
+          <input type="range" class="emi-range" id="emiTenureRange" min="1" max="30" step="1" value="5" aria-label="মেয়াদ">
+          <div class="emi-range-scale"><span id="emiTenureMin">১ বছর</span><span id="emiTenureMax">৩০ বছর</span></div>
+        </div>
+      </div>
+
+      <!-- results -->
+      <div class="emi-panel">
+        <div class="emi-result">
+          <div class="emi-hero">
+            <small>মাসিক কিস্তি (EMI)</small>
+            <b id="emiMonthly">—</b>
+            <em id="emiMeta"></em>
+          </div>
+          <div class="emi-stat int"><span>মোট সুদ</span><b id="emiTotalInterest">—</b></div>
+          <div class="emi-stat tot"><span>মোট পরিশোধ (আসল + সুদ)</span><b id="emiTotalPay">—</b></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- breakup -->
+    <div class="emi-panel" style="margin-bottom:16px;">
+      <p class="emi-panel-title">EMI বিভাজন</p>
+      <p class="emi-panel-sub">চার্টের উপর মাউস রাখুন (বা ট্যাপ করুন) বিস্তারিত দেখতে</p>
+      <div class="emi-breakup">
+        <div class="emi-donut" id="emiDonut">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="48"></circle>
+            <circle class="seg-p" id="emiSegP" data-seg="p" cx="60" cy="60" r="48" stroke-dasharray="0 301.6"></circle>
+            <circle class="seg-i" id="emiSegI" data-seg="i" cx="60" cy="60" r="48" stroke-dasharray="0 301.6"></circle>
+          </svg>
+          <div class="emi-donut-center">
+            <small id="emiCenterLabel">মোট পরিশোধ</small>
+            <b id="emiCenterValue">—</b>
+            <i id="emiCenterSub"></i>
+          </div>
+        </div>
+        <div class="emi-legend">
+          <div class="emi-leg p"><span class="dot"></span><span class="nm">আসল ঋণের পরিমাণ</span>
+            <span class="val"><b id="emiLegPVal">—</b><span id="emiLegPPct"></span></span></div>
+          <div class="emi-leg i"><span class="dot"></span><span class="nm">মোট সুদ</span>
+            <span class="val"><b id="emiLegIVal">—</b><span id="emiLegIPct"></span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- amortization -->
+    <div class="emi-panel">
+      <div class="emi-sched-head">
+        <div>
+          <p class="emi-panel-title">কিস্তি পরিশোধ সূচি (Amortization Schedule)</p>
+          <p class="emi-panel-sub" style="margin:0;">প্রতিটি কিস্তিতে আসল ও সুদের অংশ</p>
+        </div>
+        <div class="emi-seg" id="emiModeSeg">
+          <button type="button" class="active" data-mode="yearly">বাৎসরিক</button>
+          <button type="button" data-mode="monthly">মাসিক</button>
+        </div>
+      </div>
+      <div class="emi-table-wrap">
+        <table class="emi-table">
+          <thead><tr>
+            <th id="emiThPeriod">বছর</th><th>শুরুর টাকা (৳)</th><th>কিস্তি পরিশোধ (৳)</th>
+            <th>আসল (৳)</th><th>সুদ (৳)</th><th>অবশিষ্ট টাকা (৳)</th>
+          </tr></thead>
+          <tbody id="emiTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+   <div class="note" style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:18px;">©2026 Developed By RASHED</div>
+</template>
+
+<script>
+  // [ACTION_REQUIRED]: Google Apps Script Web App Deploy URL এখানে বসান
+  const API_URL = 'https://script.google.com/macros/s/AKfycbzMFFGLAiEQmLUQF7OwEguRnbkbpJdVsOTx1JG-TCLbbQaRjKVPqLwCzxMxAd5WmZfHPQ/exec';
+
+  async function callApi(action, params) {
+    if (!API_URL || API_URL === 'https://script.google.com/macros/s/AKfycbzMFFGLAiEQmLUQF7OwEguRnbkbpJdVsOTx1JG-TCLbbQaRjKVPqLwCzxMxAd5WmZfHPQ/exec') {
+      throw new Error('API_URL সেট করা হয়নি।');
+    }
+    const url = new URL(API_URL);
+    url.searchParams.set('action', action);
+    url.searchParams.set('_t', String(Date.now()));
+    if (params) {
+      Object.keys(params).forEach(function (k) {
+        url.searchParams.set(k, params[k]);
+      });
+    }
+    const res = await fetch(url.toString(), { method: 'GET', redirect: 'follow' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (data && data.error) throw new Error(data.error);
+    return data;
+  }
+
+  const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+  function toBn(num){
+  return Number(num).toLocaleString('en-IN', {maximumFractionDigits:2}).replace(/[0-9]/g, d => bnDigits[d]);
+}
+
+// Like toBn but with no thousands-separator grouping — for values like a year
+// (2026) that should never show a comma.
+function toBnDigits(num){
+  return String(num).replace(/[0-9]/g, d => bnDigits[d]);
+}
+
+const bnMonths = ['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+function bnDateToday(){
+  const d = new Date();
+  return toBn(d.getDate()) + ' ' + bnMonths[d.getMonth()] + ', ' + toBnDigits(d.getFullYear());
+}
+
+  // Bengali number-to-words (0-99 lookup table + lakh/crore grouping)
+  const ONES = ['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ',
+    'এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','ঊনিশ','বিশ',
+    'একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','ঊনত্রিশ','ত্রিশ',
+    'একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','ঊনচল্লিশ','চল্লিশ',
+    'একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','ঊনপঞ্চাশ','পঞ্চাশ',
+    'একান্ন','বাহান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','ঊনষাট','ষাট',
+    'একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','ঊনসত্তর','সত্তর',
+    'একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','ঊনআশি','আশি',
+    'একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','ঊননব্বই','নব্বই',
+    'একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'];
+
+  function twoDigitWords(n){ return n === 0 ? '' : ONES[n]; }
+
+  function numToBnWords(n){
+    n = Math.floor(n);
+    if (n === 0) return 'শূন্য';
+    const crore = Math.floor(n / 10000000); n %= 10000000;
+    const lakh = Math.floor(n / 100000); n %= 100000;
+    const thousand = Math.floor(n / 1000); n %= 1000;
+    const hundred = Math.floor(n / 100); n %= 100;
+    const rest = n;
+
+    let parts = [];
+    if (crore) parts.push(twoDigitWords(crore) + ' কোটি');
+    if (lakh) parts.push(twoDigitWords(lakh) + ' লক্ষ');
+    if (thousand) parts.push(twoDigitWords(thousand) + ' হাজার');
+    if (hundred) parts.push(ONES[hundred] + ' শত');
+    if (rest) parts.push(twoDigitWords(rest));
+    return parts.join(' ');
+  }
+
+  function amountToBnWords(amount){
+  const totalPaisa = Math.round(amount * 100);
+  const taka = Math.floor(totalPaisa / 100);
+  const poisha = totalPaisa % 100;
+  let words = numToBnWords(taka) + ' টাকা';
+  if (poisha > 0) words += ' ' + numToBnWords(poisha) + ' পয়সা';
+  return 'কথায়: ' + words + ' মাত্র';
+}
+
+  let ratesData = null, config = null, lastReceipt = null;
+
+  function loadApp(rates, cfg, counter) {
+    ratesData = rates; config = cfg;
+    const app = document.getElementById('app');
+    const tpl = document.getElementById('mainTemplate');
+    app.innerHTML = '';
+    app.appendChild(tpl.content.cloneNode(true));
+
+    document.getElementById('bankName').textContent = cfg.BankName || 'প্রফিট ক্যালকুলেটর';
+    document.getElementById('tagline').textContent = cfg.Tagline || '';
+    document.getElementById('bannerText').textContent = cfg.BannerText || '';
+    document.getElementById('tinYesLabel').textContent = 'আছে (' + toBn(cfg.TinYesRate || 10) + '%)';
+    document.getElementById('tinNoLabel').textContent = 'নেই (' + toBn(cfg.TinNoRate || 15) + '%)';
+    document.getElementById('counterVal').textContent = toBn(counter);
+
+    const brandLogo = document.getElementById('brandLogo');
+    if (cfg.LogoUrl) {
+      brandLogo.src = cfg.LogoUrl;
+      brandLogo.alt = (cfg.BankName || '') + ' লোগো';
+      brandLogo.style.display = 'block';
+    } else {
+      brandLogo.style.display = 'none';
+    }
+
+    const INSTALLMENT_PRODUCTS = ['dps', 'dps_bhobishawt', 'dps_nano'];
+    const WEEKLY_INSTALLMENT_PRODUCTS = ['dps_nano'];
+    const MONTHLY_PAYOUT_PRODUCTS = ['msds'];
+    const NO_TAX_PRODUCTS = ['dps_bhobishawt', 'dps_nano'];
+    const TARGET_PRODUCTS = ['dps_target'];
+
+    const productEl = document.getElementById('product');
+    productEl.innerHTML = rates.products.map(p => `<option value="${p.value}">${p.label}</option>`).join('');
+
+    const tenureEl = document.getElementById('tenure');
+    const amountLabel = document.getElementById('amountLabel');
+    const amountField = document.getElementById('amountField');
+    const amountInput = document.getElementById('amount');
+    const amountWordsEl = document.getElementById('amountWords');
+    const tinRow = document.getElementById('tinRow');
+    const initialAmountField = document.getElementById('initialAmountField');
+    const initialAmountInput = document.getElementById('initialAmount');
+    const targetAmountField = document.getElementById('targetAmountField');
+    const targetAmountInput = document.getElementById('targetAmount');
+
+    function isInstallment(){ return INSTALLMENT_PRODUCTS.indexOf(productEl.value) !== -1; }
+    function isWeekly(){ return WEEKLY_INSTALLMENT_PRODUCTS.indexOf(productEl.value) !== -1; }
+    function isMonthlyPayout(){ return MONTHLY_PAYOUT_PRODUCTS.indexOf(productEl.value) !== -1; }
+    function isNoTax(){ return NO_TAX_PRODUCTS.indexOf(productEl.value) !== -1; }
+    function isTargetProduct(){ return TARGET_PRODUCTS.indexOf(productEl.value) !== -1; }
+
+    function updateTinRowVisibility(){ tinRow.style.display = isNoTax() ? 'none' : 'flex'; }
+
+    function updateAmountFieldVisibility(){
+      if (isTargetProduct()) {
+        amountField.style.display = 'none';
+        initialAmountField.style.display = 'block';
+        targetAmountField.style.display = 'block';
+      } else {
+        amountField.style.display = 'block';
+        initialAmountField.style.display = 'none';
+        targetAmountField.style.display = 'none';
+      }
+    }
+
+    function updateAmountWords(){
+      const amt = parseFloat(amountInput.value);
+      amountWordsEl.textContent = (amt && amt > 0) ? amountToBnWords(amt) : '';
+    }
+
+    function updateAmountLabel(){
+      if (isWeekly()) {
+        amountLabel.textContent = 'সাপ্তাহিক কিস্তির পরিমাণ:';
+        amountInput.placeholder = 'সাপ্তাহিক কিস্তির পরিমাণ লিখুন';
+      } else if (isInstallment()) {
+        amountLabel.textContent = 'মাসিক কিস্তির পরিমাণ:';
+        amountInput.placeholder = 'মাসিক কিস্তির পরিমাণ লিখুন';
+      } else {
+        amountLabel.textContent = 'বিনিয়োগের পরিমাণ:';
+        amountInput.placeholder = 'টাকার পরিমাণ লিখুন';
+      }
+    }
+
+    // Encode months|rate|label|factor into the <option> value. factor is left
+    // blank when the row has no exact-lookup Factor set on the Rates tab.
+    function tenureOptionsHtml(rows){
+      return rows.map(r => {
+        const factorPart = (r.factor === null || r.factor === undefined) ? '' : r.factor;
+        return `<option value="${r.months}|${r.rate}|${r.label}|${factorPart}">${r.label}</option>`;
+      }).join('');
+    }
+
+    function productHasAmountRanges(rows){
+      return rows.some(r => (r.minAmount && r.minAmount > 0) || (r.maxAmount !== null && r.maxAmount !== undefined));
+    }
+
+    function populateTenure(){
+      const allRows = rates.rates[productEl.value] || [];
+      updateAmountLabel();
+      updateTinRowVisibility();
+      updateAmountFieldVisibility();
+
+      if (!productHasAmountRanges(allRows)) {
+        tenureEl.disabled = false;
+        tenureEl.innerHTML = tenureOptionsHtml(allRows);
+        return;
+      }
+
+      const amt = parseFloat(amountInput.value);
+      if (!amt || amt <= 0) {
+        tenureEl.disabled = true;
+        tenureEl.innerHTML = '<option value="">প্রথমে সঠিক বিনিয়োগের পরিমাণ লিখুন</option>';
+        return;
+      }
+
+      const rows = allRows.filter(r => {
+        const min = r.minAmount || 0;
+        const max = (r.maxAmount === null || r.maxAmount === undefined) ? Infinity : r.maxAmount;
+        return amt >= min && amt <= max;
+      });
+
+      if (rows.length === 0) {
+        tenureEl.disabled = true;
+        tenureEl.innerHTML = '<option value="">এই পরিমাণের জন্য কোনো হার পাওয়া যায়নি</option>';
+        return;
+      }
+
+      tenureEl.disabled = false;
+      tenureEl.innerHTML = tenureOptionsHtml(rows);
+    }
+    productEl.addEventListener('change', populateTenure);
+    amountInput.addEventListener('input', function(){
+      populateTenure();
+      updateAmountWords();
+    });
+    populateTenure();
+    updateAmountWords();
+
+    document.getElementById('calcBtn').addEventListener('click', calculate);
+    document.getElementById('resetBtn').addEventListener('click', resetForm);
+    document.getElementById('saveBtn').addEventListener('click', saveReceipt);
+    document.getElementById('shareBtn').addEventListener('click', shareReceipt);
+
+    function currentProductLabel(){
+      const p = rates.products.find(p => p.value === productEl.value);
+      return p ? p.label : '';
+    }
+
+    function calculate(){
+     if (isTargetProduct()) { calculateTarget(); return; }
+     try {
+      // These rows only ever apply to Target DPS-style products — hide them
+      // here in case a previous calculation left them visible.
+      document.getElementById('rInitialAmountRow').style.display = 'none';
+      document.getElementById('rTargetAmountRow').style.display = 'none';
+      document.getElementById('rGrossInterestRow').style.display = 'none';
+      document.getElementById('rTaxRow').style.display = 'none';
+
+      const amount = parseFloat(amountInput.value);
+      if(!amount || amount <= 0){
+        alert(isInstallment()
+          ? (isWeekly() ? 'অনুগ্রহ করে সঠিক সাপ্তাহিক কিস্তির পরিমাণ লিখুন।' : 'অনুগ্রহ করে সঠিক মাসিক কিস্তির পরিমাণ লিখুন।')
+          : 'অনুগ্রহ করে সঠিক বিনিয়োগের পরিমাণ লিখুন।');
+        return;
+      }
+      if (!tenureEl.value) {
+        alert('অনুগ্রহ করে মেয়াদ নির্বাচন করুন। সঠিক পরিমাণ লিখলে মেয়াদের তালিকা দেখা যাবে।');
+        return;
+      }
+      const parts = tenureEl.value.split('|');
+      const months = parseFloat(parts[0]);
+      const annualRate = parseFloat(parts[1]);
+      const tenureLabel = parts[2] || '';
+      const factor = (parts[3] !== undefined && parts[3] !== '') ? parseFloat(parts[3]) : null;
+      const noTax = isNoTax();
+      const tinYes = document.querySelector('input[name="tin"]:checked').value === 'yes';
+      const taxRate = noTax ? 0 : (tinYes ? Number(cfg.TinYesRate || 10) : Number(cfg.TinNoRate || 15)) / 100;
+
+      let principalShown, totalDeposit, grossProfit;
+
+      if (isInstallment()) {
+        // Number of installments actually paid in over the tenure
+        const installmentCount = isWeekly() ? Math.round((months / 12) * 52) : months;
+        totalDeposit = amount * installmentCount;
+
+        let maturityValue;
+        if (factor !== null) {
+          maturityValue = amount * factor;
+        } else {
+          const monthlyRate = (annualRate / 100) / 12;
+          maturityValue = monthlyRate === 0
+            ? totalDeposit
+            : amount * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
+        }
+        grossProfit = maturityValue - totalDeposit;
+        principalShown = amount; // shown as "কিস্তি" in receipt label
+      } else {
+        totalDeposit = amount;
+        grossProfit = amount * (annualRate/100) * (months/12);
+        principalShown = amount;
+      }
+
+      const tax = grossProfit * taxRate;
+      const netProfit = grossProfit - tax;
+      const grossMaturity = totalDeposit + grossProfit;
+
+      // Fill receipt
+      document.getElementById('rBankName').textContent = cfg.BankName || 'প্রফিট ক্যালকুলেটর';
+      document.getElementById('rProductName').textContent = currentProductLabel().replace(/\s*\(.*\)/, '') + ' রসিদ';
+      document.getElementById('rDate').textContent = 'হিসাবের তারিখ: ' + bnDateToday();
+
+      document.getElementById('rPrincipalLabel').textContent = isInstallment()
+        ? (isWeekly() ? 'সাপ্তাহিক কিস্তি:' : 'মাসিক কিস্তি:')
+        : 'মূল টাকা:';
+      document.getElementById('rPrincipal').textContent = '৳ ' + toBn(principalShown) + ' টাকা';
+
+      const totalRow = document.getElementById('rTotalDepositRow');
+      if (isInstallment()) {
+        document.getElementById('rTotalDeposit').textContent = '৳ ' + toBn(totalDeposit.toFixed(2)) + ' টাকা';
+        totalRow.style.display = 'flex';
+      } else {
+        totalRow.style.display = 'none';
+      }
+
+      document.getElementById('rTenure').textContent = tenureLabel.replace(/\s*\(.*\)/, '');
+      document.getElementById('rRate').textContent = toBn(annualRate) + '%';
+
+      let displayAmount, displayLabel;
+      if (noTax) {
+        displayLabel = 'মেয়াদ শেষে সর্বমোট পাবেন:';
+        displayAmount = grossMaturity;
+      } else if (isMonthlyPayout()) {
+        displayLabel = 'প্রতি মাসে নিট মুনাফা পাবেন:';
+        displayAmount = netProfit / months;
+      } else {
+        displayLabel = 'মেয়াদ শেষে নিট মুনাফা পাবেন:';
+        displayAmount = netProfit;
+      }
+      document.getElementById('rNetLabel').textContent = displayLabel;
+      document.getElementById('rNetAmount').textContent = toBn(displayAmount.toFixed(2)) + ' টাকা';
+      document.getElementById('rWords').textContent = amountToBnWords(displayAmount);
+      document.getElementById('rFooter').textContent =
+        (cfg.ReceiptFooterText || 'বিস্তারিত তথ্যের জন্য ভিজিট করুন ' + (cfg.WebsiteURL || 'www.ificbank.com.bd') +
+         ' অথবা কল করুন ' + (cfg.PhoneNumber || '16255') + ' নম্বরে।');
+      document.getElementById('rDisclaimer').textContent =
+        cfg.Disclaimer || ('This is not an official platform of ' + (cfg.BankName || 'this institution') + '.');
+
+      document.getElementById('receiptWrap').classList.add('show');
+      lastReceipt = { amount, netProfit };
+
+      const calcBtn = document.getElementById('calcBtn');
+      calcBtn.disabled = true;
+      callApi('incrementCounter')
+        .then(function(data){
+          if (data && typeof data.counter !== 'undefined') {
+            document.getElementById('counterVal').textContent = toBn(data.counter);
+          }
+          calcBtn.disabled = false;
+        })
+        .catch(function(err){ calcBtn.disabled = false; console.error(err); });
+
+      document.getElementById('receiptWrap').scrollIntoView({ behavior:'smooth', block:'nearest' });
+     } catch (err) {
+       console.error(err);
+       alert('হিসাব করতে সমস্যা হয়েছে: ' + err.message);
+     }
+    }
+
+    function calculateTarget(){
+     try {
+      const initialAmount = parseFloat(initialAmountInput.value);
+      if (initialAmount === undefined || isNaN(initialAmount) || initialAmount < 0) {
+        alert('অনুগ্রহ করে সঠিক প্রাথমিক জমার পরিমাণ লিখুন। (০ লিখলেও চলবে)');
+        return;
+      }
+      const targetAmount = parseFloat(targetAmountInput.value);
+      if (!targetAmount || targetAmount <= 0) {
+        alert('অনুগ্রহ করে সঠিক টার্গেট পরিমাণ লিখুন।');
+        return;
+      }
+      if (!tenureEl.value) {
+        alert('অনুগ্রহ করে মেয়াদ নির্বাচন করুন।');
+        return;
+      }
+
+      const parts = tenureEl.value.split('|');
+      const months = parseFloat(parts[0]);
+      const annualRate = parseFloat(parts[1]);
+      const tenureLabel = parts[2] || '';
+      const years = months / 12;
+
+      const im = Math.pow(1 + annualRate / 100, 1 / 12) - 1;
+      const fvInitial = initialAmount * Math.pow(1 + annualRate / 100, years);
+      const remaining = targetAmount - fvInitial;
+
+      if (remaining <= 0) {
+        alert('আপনার প্রাথমিক জমা থেকেই মেয়াদ শেষে টার্গেট পরিমাণ পূরণ হয়ে যাবে — আলাদা কিস্তির প্রয়োজন নেই। টার্গেট পরিমাণ বাড়িয়ে আবার চেষ্টা করুন।');
+        return;
+      }
+
+      const installment = remaining * im / (((Math.pow(1 + im, months) - 1)) * (1 + im));
+      const totalPrincipal = initialAmount + installment * months;
+      const grossMaturity = targetAmount;
+      const grossInterest = grossMaturity - totalPrincipal;
+
+      const tinYes = document.querySelector('input[name="tin"]:checked').value === 'yes';
+      const taxRate = (tinYes ? Number(cfg.TinYesRate || 10) : Number(cfg.TinNoRate || 15)) / 100;
+      const tax = grossInterest * taxRate;
+      const netTakeaway = grossMaturity - tax;
+
+      document.getElementById('rBankName').textContent = cfg.BankName || 'প্রফিট ক্যালকুলেটর';
+      document.getElementById('rProductName').textContent = currentProductLabel().replace(/\s*\(.*\)/, '') + ' রসিদ';
+      document.getElementById('rDate').textContent = 'হিসাবের তারিখ: ' + bnDateToday();
+
+      document.getElementById('rInitialAmount').textContent = '৳ ' + toBn(initialAmount) + ' টাকা';
+      document.getElementById('rInitialAmountRow').style.display = 'flex';
+      document.getElementById('rTargetAmount').textContent = '৳ ' + toBn(targetAmount) + ' টাকা';
+      document.getElementById('rTargetAmountRow').style.display = 'flex';
+
+      document.getElementById('rPrincipalLabel').textContent = 'মাসিক কিস্তি:';
+      document.getElementById('rPrincipal').textContent = '৳ ' + toBn(installment.toFixed(2)) + ' টাকা';
+
+      document.getElementById('rTotalDepositLabel').textContent = 'মোট জমা (প্রাথমিক + কিস্তি):';
+      document.getElementById('rTotalDeposit').textContent = '৳ ' + toBn(totalPrincipal.toFixed(2)) + ' টাকা';
+      document.getElementById('rTotalDepositRow').style.display = 'flex';
+
+      document.getElementById('rTenure').textContent = tenureLabel.replace(/\s*\(.*\)/, '');
+      document.getElementById('rRate').textContent = toBn(annualRate) + '%';
+
+      document.getElementById('rGrossInterest').textContent = '৳ ' + toBn(grossInterest.toFixed(2)) + ' টাকা';
+      document.getElementById('rGrossInterestRow').style.display = 'flex';
+      document.getElementById('rTaxAmount').textContent = '৳ ' + toBn(tax.toFixed(2)) + ' টাকা';
+      document.getElementById('rTaxRow').style.display = 'flex';
+
+      document.getElementById('rNetLabel').textContent = 'মেয়াদ শেষে নিট প্রাপ্তি (কর বাদে):';
+      document.getElementById('rNetAmount').textContent = toBn(netTakeaway.toFixed(2)) + ' টাকা';
+      document.getElementById('rWords').textContent = amountToBnWords(netTakeaway);
+      document.getElementById('rFooter').textContent =
+        (cfg.ReceiptFooterText || 'বিস্তারিত তথ্যের জন্য ভিজিট করুন ' + (cfg.WebsiteURL || 'www.ificbank.com.bd') +
+         ' অথবা কল করুন ' + (cfg.PhoneNumber || '16255') + ' নম্বরে।');
+      document.getElementById('rDisclaimer').textContent =
+        cfg.Disclaimer || ('This is not an official platform of ' + (cfg.BankName || 'this institution') + '.');
+
+      document.getElementById('receiptWrap').classList.add('show');
+      lastReceipt = { initialAmount, targetAmount, installment, netTakeaway };
+
+      const calcBtn = document.getElementById('calcBtn');
+      calcBtn.disabled = true;
+      callApi('incrementCounter')
+        .then(function(data){
+          if (data && typeof data.counter !== 'undefined') {
+            document.getElementById('counterVal').textContent = toBn(data.counter);
+          }
+          calcBtn.disabled = false;
+        })
+        .catch(function(err){ calcBtn.disabled = false; console.error(err); });
+
+      document.getElementById('receiptWrap').scrollIntoView({ behavior:'smooth', block:'nearest' });
+     } catch (err) {
+       console.error(err);
+       alert('হিসাব করতে সমস্যা হয়েছে: ' + err.message);
+     }
+    }
+
+    function resetForm(){
+      amountInput.value = '';
+      initialAmountInput.value = '';
+      targetAmountInput.value = '';
+      document.getElementById('rTotalDepositLabel').textContent = 'মোট জমা:';
+      document.querySelector('input[name="tin"][value="yes"]').checked = true;
+      productEl.selectedIndex = 0;
+      populateTenure();
+      updateAmountWords();
+      document.getElementById('receiptWrap').classList.remove('show');
+    }
+  }
+
+  function renderReceiptCanvas(callback){
+    const receiptEl = document.getElementById('receipt');
+    html2canvas(receiptEl, { scale: 2, backgroundColor: '#0d0f13' }).then(callback);
+  }
+
+  function saveReceipt(){
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    renderReceiptCanvas(function(canvas){
+      const link = document.createElement('a');
+      link.download = 'receipt-' + Date.now() + '.jpg';
+      link.href = canvas.toDataURL('image/jpeg', 0.95);
+      link.click();
+      btn.disabled = false;
+    });
+  }
+
+  function shareReceipt(){
+    const btn = document.getElementById('shareBtn');
+    btn.disabled = true;
+    renderReceiptCanvas(function(canvas){
+      canvas.toBlob(function(blob){
+        const file = new File([blob], 'receipt.jpg', { type: 'image/jpeg' });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({
+            files: [file],
+            title: 'মুনাফা হিসাব',
+            text: 'আমার মুনাফা হিসাবের রসিদ'
+          }).catch(function(){}).finally(function(){ btn.disabled = false; });
+        } else {
+          const link = document.createElement('a');
+          link.download = 'receipt-' + Date.now() + '.jpg';
+          link.href = canvas.toDataURL('image/jpeg', 0.95);
+          link.click();
+          alert('এই ব্রাউজারে সরাসরি শেয়ার সমর্থিত নয়, তাই ছবিটি ডাউনলোড হয়েছে — সেটি ম্যানুয়ালি শেয়ার করুন।');
+          btn.disabled = false;
+        }
+      }, 'image/jpeg', 0.95);
+    });
+  }
+
+  // Fetch rates, config, and counter in one API call, then render
+  callApi('init')
+    .then(function(data){
+      loadApp(data.rates, data.config, data.counter);
+    })
+    .catch(function(err){
+      console.error('Init failed:', err);
+      const msg = document.getElementById('loadingMsg');
+      if (msg) {
+        msg.innerHTML = 'ডাটা লোড করা যায়নি। দয়া করে <code>API_URL</code> সঠিক আছে কিনা যাচাই করুন এবং পুনরায় চেষ্টা করুন।';
+      }
+    });
+
+
+  /* =====================================================================
+     EMI CALCULATOR — paste just ABOVE the closing script tag at the very
+     bottom of your file. Uses event delegation, so it needs no other changes.
+     ===================================================================== */
+  let emiUnit = 'years', emiMode = 'yearly', emiSchedule = null, emiTotals = null;
+  const EMI_CIRC = 2 * Math.PI * 48;
+
+  function emiInt(v){ return toBn(Math.max(0, Math.round(v))); }
+  function emiMoney(v){ return '৳ ' + emiInt(v); }
+  function emiCompact(v){
+    if (v >= 10000000) return '৳ ' + toBn(Number((v / 10000000).toFixed(2))) + ' কোটি';
+    if (v >= 100000)   return '৳ ' + toBn(Number((v / 100000).toFixed(2))) + ' লক্ষ';
+    return emiMoney(v);
+  }
+  function emiEl(id){ return document.getElementById(id); }
+
+  function emiSetFill(range){
+    const min = +range.min, max = +range.max, v = +range.value;
+    const pct = Math.max(0, Math.min(100, (v - min) / (max - min) * 100));
+    range.style.setProperty('--fill', pct + '%');
+  }
+
+  // Standard reducing-balance EMI: P·r·(1+r)^n / ((1+r)^n − 1), r = annual%/12/100
+  function emiCompute(P, rate, n){
+    const r = rate / 12 / 100;
+    const emi = r === 0 ? P / n : P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+    let bal = P, totalPay = 0;
+    const rows = [];
+    for (let m = 1; m <= n; m++){
+      const open = bal, interest = open * r;
+      let principal = emi - interest;
+      if (m === n || principal > open) principal = open;
+      const paid = principal + interest;
+      bal = Math.max(0, open - principal);
+      totalPay += paid;
+      rows.push({ m: m, open: open, paid: paid, principal: principal, interest: interest, close: bal });
+    }
+    return { emi: emi, rows: rows, totalPay: totalPay, totalInterest: totalPay - P };
+  }
+
+  function emiShowEmpty(){
+    ['emiMonthly','emiTotalInterest','emiTotalPay','emiCenterValue','emiLegPVal','emiLegIVal'].forEach(function(id){ emiEl(id).textContent = '—'; });
+    ['emiMeta','emiLegPPct','emiLegIPct','emiCenterSub'].forEach(function(id){ emiEl(id).textContent = ''; });
+    emiEl('emiCenterLabel').textContent = 'মোট পরিশোধ';
+    emiEl('emiSegP').setAttribute('stroke-dasharray', '0 ' + EMI_CIRC);
+    emiEl('emiSegI').setAttribute('stroke-dasharray', '0 ' + EMI_CIRC);
+    emiEl('emiTbody').innerHTML = '<tr><td colspan="6" class="emi-empty">সঠিক ঋণের পরিমাণ, সুদের হার ও মেয়াদ দিন।</td></tr>';
+    emiSchedule = null; emiTotals = null;
+  }
+
+  function emiResetCenter(){
+    if (!emiTotals) return;
+    emiEl('emiCenterLabel').textContent = 'মোট পরিশোধ';
+    emiEl('emiCenterValue').textContent = emiCompact(emiTotals.totalPay);
+    emiEl('emiCenterSub').textContent = '';
+  }
+
+  function emiHighlight(seg){
+    if (!emiTotals) return;
+    const isP = seg === 'p';
+    const val = isP ? emiTotals.P : emiTotals.totalInterest;
+    const pct = val / emiTotals.totalPay * 100;
+    emiEl('emiCenterLabel').textContent = isP ? 'আসল ঋণ' : 'মোট সুদ';
+    emiEl('emiCenterValue').textContent = emiCompact(val);
+    emiEl('emiCenterSub').textContent = toBn(Number(pct.toFixed(1))) + '%';
+  }
+
+  function emiRenderTable(){
+    const tb = emiEl('emiTbody');
+    if (!emiSchedule){ return; }
+    const rows = emiSchedule;
+    const td = function(cls, v){ return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + emiInt(v) + '</td>'; };
+    let html = '';
+    if (emiMode === 'monthly'){
+      emiEl('emiThPeriod').textContent = 'মাস';
+      rows.forEach(function(x){
+        html += '<tr><td>মাস ' + toBn(x.m) + '</td>' + td('', x.open) + td('c-emi', x.paid) +
+                td('c-pr', x.principal) + td('c-int', x.interest) + td('c-close', x.close) + '</tr>';
+      });
+    } else {
+      emiEl('emiThPeriod').textContent = 'বছর';
+      const years = Math.ceil(rows.length / 12);
+      for (let y = 1; y <= years; y++){
+        const chunk = rows.slice((y - 1) * 12, y * 12);
+        const sum = function(k){ return chunk.reduce(function(s, x){ return s + x[k]; }, 0); };
+        html += '<tr><td>বছর ' + toBn(y) + '</td>' + td('', chunk[0].open) + td('c-emi', sum('paid')) +
+                td('c-pr', sum('principal')) + td('c-int', sum('interest')) +
+                td('c-close', chunk[chunk.length - 1].close) + '</tr>';
+      }
+    }
+    tb.innerHTML = html;
+  }
+
+  function emiRender(){
+    if (!emiEl('emiPrincipal')) return;
+    ['emiPrincipalRange','emiRateRange','emiTenureRange'].forEach(function(id){ emiSetFill(emiEl(id)); });
+
+    const P = parseFloat(emiEl('emiPrincipal').value);
+    const rate = parseFloat(emiEl('emiRate').value);
+    const tv = parseFloat(emiEl('emiTenure').value);
+    const n = emiUnit === 'years' ? Math.round(tv * 12) : Math.round(tv);
+
+    emiEl('emiPrincipalWords').textContent = (P > 0) ? amountToBnWords(P) : '';
+
+    if (!(P > 0) || !(rate >= 0) || !(n >= 1) || n > 600){ emiShowEmpty(); return; }
+
+    const c = emiCompute(P, rate, n);
+    emiSchedule = c.rows;
+    emiTotals = { P: P, totalInterest: c.totalInterest, totalPay: c.totalPay };
+
+    emiEl('emiMonthly').textContent = emiMoney(c.emi);
+    emiEl('emiMeta').textContent = toBn(n) + 'টি মাসিক কিস্তি · বার্ষিক ' + toBn(rate) + '% সুদ';
+    emiEl('emiTotalInterest').textContent = emiMoney(c.totalInterest);
+    emiEl('emiTotalPay').textContent = emiMoney(c.totalPay);
+
+    // donut
+    const pShare = P / c.totalPay, iShare = 1 - pShare;
+    const gap = iShare > 0.004 ? 2.2 : 0;
+    const lenP = Math.max(0, pShare * EMI_CIRC - gap), lenI = Math.max(0, iShare * EMI_CIRC - gap);
+    emiEl('emiSegP').setAttribute('stroke-dasharray', lenP + ' ' + EMI_CIRC);
+    emiEl('emiSegI').setAttribute('stroke-dasharray', lenI + ' ' + EMI_CIRC);
+    emiEl('emiSegI').setAttribute('stroke-dashoffset', -(pShare * EMI_CIRC));
+    emiResetCenter();
+
+    emiEl('emiLegPVal').textContent = emiMoney(P);
+    emiEl('emiLegPPct').textContent = toBn(Number((pShare * 100).toFixed(1))) + '%';
+    emiEl('emiLegIVal').textContent = emiMoney(c.totalInterest);
+    emiEl('emiLegIPct').textContent = toBn(Number((iShare * 100).toFixed(1))) + '%';
+
+    emiRenderTable();
+  }
+
+  function emiShowView(view){
+    const profit = emiEl('profitView'), emiV = emiEl('emiView'), app = emiEl('app');
+    if (!profit || !emiV) return;
+    const isEmi = view === 'emi';
+    profit.style.display = isEmi ? 'none' : '';
+    emiV.style.display = isEmi ? '' : 'none';
+    app.classList.toggle('emi-mode', isEmi);
+    document.querySelectorAll('#viewTabs .view-tab').forEach(function(b){
+      b.classList.toggle('active', b.dataset.view === view);
+    });
+    if (isEmi) emiRender();
+  }
+
+  function emiSetUnit(unit){
+    if (unit === emiUnit) return;
+    const inp = emiEl('emiTenure'), rng = emiEl('emiTenureRange');
+    const v = parseFloat(inp.value);
+    rng.min = 1; rng.step = 1;
+    if (unit === 'months'){
+      rng.max = 360;
+      if (isFinite(v)) inp.value = Math.round(v * 12);
+      emiEl('emiTenureMax').textContent = toBn(360) + ' মাস';
+      emiEl('emiTenureMin').textContent = toBn(1) + ' মাস';
+    } else {
+      rng.max = 30;
+      if (isFinite(v)) inp.value = Math.round(v / 12 * 100) / 100;
+      emiEl('emiTenureMax').textContent = toBn(30) + ' বছর';
+      emiEl('emiTenureMin').textContent = toBn(1) + ' বছর';
+    }
+    emiUnit = unit;
+    rng.value = inp.value;
+    document.querySelectorAll('#emiUnitSeg button').forEach(function(b){
+      b.classList.toggle('active', b.dataset.unit === unit);
+    });
+    emiRender();
+  }
+
+  document.addEventListener('input', function(e){
+    const t = e.target;
+    if (!t || !t.id || t.id.indexOf('emi') !== 0) return;
+    const pairs = { emiPrincipalRange:'emiPrincipal', emiRateRange:'emiRate', emiTenureRange:'emiTenure' };
+    if (pairs[t.id]) {
+      emiEl(pairs[t.id]).value = t.value;
+    } else if (t.id === 'emiPrincipal' || t.id === 'emiRate' || t.id === 'emiTenure') {
+      emiEl(t.id + 'Range').value = t.value;
+    }
+    emiRender();
+  });
+
+  document.addEventListener('click', function(e){
+    const b = e.target.closest ? e.target.closest('button') : null;
+    if (b){
+      if (b.classList.contains('view-tab')) { emiShowView(b.dataset.view); return; }
+      if (b.closest('#emiUnitSeg')) { emiSetUnit(b.dataset.unit); return; }
+      if (b.closest('#emiModeSeg')) {
+        emiMode = b.dataset.mode;
+        document.querySelectorAll('#emiModeSeg button').forEach(function(x){
+          x.classList.toggle('active', x.dataset.mode === emiMode);
+        });
+        emiRenderTable();
+        return;
+      }
+    }
+    const seg = e.target.closest ? e.target.closest('#emiDonut circle[data-seg]') : null;
+    if (seg) emiHighlight(seg.dataset.seg);
+  });
+  document.addEventListener('mouseover', function(e){
+    const seg = e.target.closest ? e.target.closest('#emiDonut circle[data-seg]') : null;
+    if (seg) emiHighlight(seg.dataset.seg);
+  });
+  document.addEventListener('mouseout', function(e){
+    const seg = e.target.closest ? e.target.closest('#emiDonut circle[data-seg]') : null;
+    if (seg) emiResetCenter();
+  });
+
+  /* CHATBOT CLIENT ENGINE (SHEET FAQ ONLY) */
+  const CHAT = { loaded:false, loading:false, faq:[], rates:null, cfg:{}, logged:0, started:false, waiting:[] };
+
+  const CHAT_RATE_WORDS = ['rate','রেট','হার','সুদ','মুনাফা','interest','profit','percent','পার্সেন্ট','শতাংশ'];
+  const CHAT_GREET = ['hi','hello','hey','হাই','হ্যালো','হেলো','সালাম','আসসালামু আলাইকুম','নমস্কার','salam','assalamu alaikum','good morning','good evening'];
+  const CHAT_THANKS = ['thanks','thank you','ধন্যবাদ','থ্যাংক'];
+  const CHAT_PRODUCTS = [
+    { code:'dps_nano',       kw:['nano','ন্যানো'] },
+    { code:'dps_bhobishawt', kw:['bhobishawt','bhobishat','aamar','ভবিষ্যৎ','ভবিষ্যত'] },
+    { code:'dps_target',     kw:['target','টার্গেট'] },
+    { code:'msds',           kw:['mis','msds','মাসিক মুনাফা','monthly profit'] },
+    { code:'fdr',            kw:['fdr','এফডিআর','fixed deposit','ফিক্সড'] },
+    { code:'dps',            kw:['dps','ডিপিএস'] }
+  ];
+
+  function chatEsc(s){
+    return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; });
+  }
+  function chatFormat(s){
+    return chatEsc(s)
+      .replace(/(https?:\/\/[^\s<।,;)]+|www\.[^\s<।,;)]+)/g, function(m){
+        const href = m.indexOf('www.') === 0 ? 'https://' + m : m;
+        return '<a href="' + href + '" target="_blank" rel="noopener">' + m + '</a>';
+      })
+      .replace(/\n/g, '<br>');
+  }
+  function chatDigits(s){ return String(s).replace(/[০-৯]/g, function(d){ return '০১২৩৪৫৬৭৮৯'.indexOf(d); }); }
+  function chatNorm(s){
+    return chatDigits(String(s).toLowerCase())
+      .replace(/[\u200b-\u200d]/g, '')
+      .replace(/[?!।,.;:()\-–—'"“”‘’\[\]{}]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+  // English keywords match on word starts (≤3 letters: whole word); Bangla uses substring match
+  function chatHas(text, kw){
+    if (!kw) return false;
+    if (/^[a-z0-9 %]+$/.test(kw)) {
+      const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      return new RegExp('(^|[^a-z0-9])' + esc + (kw.length <= 3 ? '([^a-z0-9]|$)' : '')).test(text);
+    }
+    return text.indexOf(kw) !== -1;
+  }
+  function chatProduct(text){
+    const have = CHAT.rates && CHAT.rates.rates ? CHAT.rates.rates : {};
+    for (let i = 0; i < CHAT_PRODUCTS.length; i++){
+      const p = CHAT_PRODUCTS[i];
+      if (!have[p.code]) continue;
+      if (p.kw.some(function(k){ return chatHas(text, k); })) return p.code;
+    }
+    return null;
+  }
+  // "10 lakh", "১০ লক্ষ", "5000000", "50k" -> taka. Small bare numbers (like "1 year") are ignored.
+  function chatAmount(raw){
+    const t = chatDigits(String(raw).toLowerCase()).replace(/(\d),(?=\d)/g, '$1');
+    const re = /(\d+(?:\.\d+)?)\s*(কোটি|crore|lakhs?|lacs?|লক্ষ|লাখ|হাজার|thousand|k(?![a-z]))?/g;
+    const mult = {'কোটি':1e7,'crore':1e7,'lakh':1e5,'lakhs':1e5,'lac':1e5,'lacs':1e5,'লক্ষ':1e5,'লাখ':1e5,'হাজার':1e3,'thousand':1e3,'k':1e3};
+    let m;
+    while ((m = re.exec(t))){
+      const v = parseFloat(m[1]);
+      if (m[2]) return v * mult[m[2]];
+      if (v >= 1000) return v;
+    }
+    return null;
+  }
+
+  function chatScore(text, item){
+    let score = 0;
+    item.k.split(',').map(chatNorm).filter(Boolean).forEach(function(kw){
+      if (chatHas(text, kw)) score += 2 + Math.min(kw.length, 12) / 6;
+    });
+    const qn = chatNorm(item.q);
+    if (qn){
+      if (text.indexOf(qn) !== -1) score += 6;
+      else {
+        const toks = qn.split(' ').filter(function(w){ return w.length > 2; });
+        const hit = toks.filter(function(w){ return text.indexOf(w) !== -1; }).length;
+        if (toks.length) score += 3 * hit / toks.length;
+      }
+    }
+    return score;
+  }
+
+  function chatRangeText(min, max){
+    if (!min && max != null) return '৳ ' + toBn(max) + ' টাকা পর্যন্ত';
+    if (max == null) return '৳ ' + toBn(min - 1) + ' টাকার বেশি';
+    return '৳ ' + toBn(min) + ' – ৳ ' + toBn(max);
+  }
+  function chatLines(rows){
+    return rows.map(function(r){ return '<div class="cb-line">' + chatEsc(r.label) + '</div>'; }).join('');
+  }
+  function chatInline(rows){
+    return '<div class="cb-inline">' + rows.map(function(r){ return chatEsc(r.label); }).join(' · ') + '</div>';
+  }
+  function chatRatesReply(code, amount){
+    const R = CHAT.rates;
+    if (!R || !R.rates || !R.rates[code]) return null;
+    const prod = (R.products || []).filter(function(p){ return p.value === code; })[0];
+    const rows = R.rates[code];
+    let html = '<b>' + chatEsc(prod ? prod.label : code) + ' — বর্তমান হার</b>';
+    const ranged = rows.some(function(r){ return (r.minAmount > 0) || (r.maxAmount !== null && r.maxAmount !== undefined); });
+    if (!ranged) return html + (rows.length > 5 ? chatInline(rows) : chatLines(rows));
+
+    if (amount){
+      const sel = rows.filter(function(r){
+        const max = (r.maxAmount === null || r.maxAmount === undefined) ? Infinity : r.maxAmount;
+        return amount >= (r.minAmount || 0) && amount <= max;
+      });
+      if (sel.length) return html + '<div class="cb-sub">৳ ' + toBn(amount) + ' টাকার জন্য</div>' + chatLines(sel);
+    }
+    const groups = [], idx = {};
+    rows.forEach(function(r){
+      const key = r.minAmount + '|' + r.maxAmount;
+      if (!(key in idx)){ idx[key] = groups.length; groups.push({ min:r.minAmount, max:r.maxAmount, rows:[] }); }
+      groups[idx[key]].rows.push(r);
+    });
+    groups.forEach(function(g){
+      html += '<div class="cb-sub">' + chatRangeText(g.min, g.max) + '</div>' + chatInline(g.rows);
+    });
+    return html + '<div class="cb-sub">পরিমাণ অনুযায়ী হার ভিন্ন হয়। নির্দিষ্ট পরিমাণ লিখে জিজ্ঞাসা করুন, যেমন: “১০ লক্ষ টাকার FDR রেট”।</div>';
+  }
+
+  function chatProductChips(limit){
+    const ps = (CHAT.rates && CHAT.rates.products) ? CHAT.rates.products : [];
+    return ps.slice(0, limit || 4).map(function(p){ return p.label.replace(/\s*\(.*\)/, '') + ' রেট'; });
+  }
+
+  function chatReply(raw){
+    const text = chatNorm(raw);
+    if (!text) return null;
+    const cfg = CHAT.cfg || {};
+    const words = text.split(' ').length;
+
+    if (words <= 4 && CHAT_GREET.some(function(w){ return chatHas(text, w); })){
+      return { html: chatFormat(cfg.ChatbotGreeting || 'স্বাগতম! আমি আপনার সহায়ক। রেট, স্কিম বা ক্যালকুলেটর সম্পর্কে প্রশ্ন করুন।'), chips: chatStartChips() };
+    }
+    if (words <= 4 && CHAT_THANKS.some(function(w){ return chatHas(text, w); })){
+      return { html: 'আপনাকেও ধন্যবাদ! আর কিছু জানতে চাইলে জিজ্ঞাসা করুন।', chips: [] };
+    }
+
+    const product = chatProduct(text);
+    const rateIntent = CHAT_RATE_WORDS.some(function(w){ return chatHas(text, w); });
+    const amount = chatAmount(raw);
+
+    if (product && rateIntent){
+      const r = chatRatesReply(product, amount);
+      if (r) return { html: r, chips: [] };
+    }
+
+    const ranked = CHAT.faq.map(function(it){ return { it:it, s:chatScore(text, it) }; })
+                           .sort(function(a, b){ return b.s - a.s; });
+    const top = ranked[0];
+    if (top && top.s >= 2.4){
+      const related = ranked.slice(1).filter(function(x){ return x.s >= 1.5 && x.it.q; }).slice(0, 2)
+                            .map(function(x){ return x.it.q; });
+      return { html: chatFormat(top.it.a), chips: related };
+    }
+    if (product){
+      const r = chatRatesReply(product, amount);
+      if (r) return { html: r, chips: [] };
+    }
+    if (rateIntent){
+      return { html: 'কোন স্কিমের হার জানতে চান?', chips: chatProductChips(6) };
+    }
+    if (top && top.s >= 0.8){
+      const sug = ranked.filter(function(x){ return x.s >= 0.8 && x.it.q; }).slice(0, 3).map(function(x){ return x.it.q; });
+      if (sug.length) return { html: 'আপনি কি এগুলোর কোনোটি জানতে চান?', chips: sug };
+    }
+    const phone = cfg.PhoneNumber || '16255', site = cfg.WebsiteURL || 'www.ificbank.com.bd';
+    return {
+      html: chatFormat(cfg.ChatbotFallback || ('দুঃখিত, এই প্রশ্নের উত্তর আমার কাছে নেই। সরাসরি জানতে কল করুন ' + phone + ' নম্বরে অথবা ভিজিট করুন ' + site)),
+      chips: chatStartChips(),
+      fallback: true
+    };
+  }
+
+  function chatStartChips(){
+    const faqChips = CHAT.faq.filter(function(f){ return f.chip && f.q; }).slice(0, 3).map(function(f){ return f.q; });
+    return chatProductChips(3).concat(faqChips);
+  }
+
+  /* ---------- widget UI ---------- */
+  const CB_ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12z"/><circle cx="9" cy="12" r=".6" fill="currentColor"/><circle cx="13" cy="12" r=".6" fill="currentColor"/><circle cx="17" cy="12" r=".6" fill="currentColor"/></svg>';
+  const CB_ICON_BOT  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/></svg>';
+  const CB_ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>';
+
+  let cbPanel, cbMsgs, cbInput;
+
+  function cbScroll(){ cbMsgs.scrollTop = cbMsgs.scrollHeight; }
+  function cbClearChips(){
+    Array.prototype.slice.call(cbMsgs.querySelectorAll('.cb-chips')).forEach(function(n){ n.remove(); });
+  }
+  function cbAddUser(text){
+    const d = document.createElement('div');
+    d.className = 'cb-msg user';
+    d.textContent = text;
+    cbMsgs.appendChild(d); cbScroll();
+  }
+  function cbAddBot(html, chips){
+    const d = document.createElement('div');
+    d.className = 'cb-msg bot';
+    d.innerHTML = html;
+    cbMsgs.appendChild(d);
+    if (chips && chips.length){
+      const c = document.createElement('div');
+      c.className = 'cb-chips';
+      chips.forEach(function(t){
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'cb-chip'; b.textContent = t;
+        c.appendChild(b);
+      });
+      cbMsgs.appendChild(c);
+    }
+    cbScroll();
+  }
+  function cbTyping(on){
+    let t = cbMsgs.querySelector('.cb-typing');
+    if (on && !t){
+      t = document.createElement('div'); t.className = 'cb-typing'; t.innerHTML = '<i></i><i></i><i></i>';
+      cbMsgs.appendChild(t); cbScroll();
+    } else if (!on && t){ t.remove(); }
+  }
+
+  function chatLoad(done){
+    if (CHAT.loaded){ done(); return; }
+    CHAT.waiting.push(done);
+    if (CHAT.loading) return;
+    CHAT.loading = true;
+    const finish = function(data){
+      if (data){
+        CHAT.faq = data.faq || []; CHAT.rates = data.rates || null; CHAT.cfg = data.config || {};
+      }
+      CHAT.loaded = true; CHAT.loading = false;
+      const q = CHAT.waiting.splice(0); q.forEach(function(f){ f(); });
+    };
+    const guard = setTimeout(function(){ if (!CHAT.loaded) finish(null); }, 9000);
+    callApi('chatData')
+      .then(function(d){ clearTimeout(guard); if (!CHAT.loaded) finish(d); })
+      .catch(function(err){ clearTimeout(guard); console.error('Chat load failed:', err); if (!CHAT.loaded) finish(null); });
+  }
+
+  function chatLogUnanswered(text){
+    if (CHAT.logged >= 5) return;
+    CHAT.logged++;
+    try { callApi('logQuestion', { q: text }).catch(function(){}); } catch (e) {}
+  }
+
+  function cbSend(text){
+    text = String(text == null ? cbInput.value : text).trim();
+    if (!text) return;
+    cbInput.value = '';
+    cbClearChips();
+    cbAddUser(text);
+    cbTyping(true);
+    chatLoad(function(){
+      setTimeout(function(){
+        const r = chatReply(text);
+        cbTyping(false);
+        if (r && !r.fallback) {
+          cbAddBot(r.html, r.chips);
+        } else {
+          chatLogUnanswered(text);
+          const phone = (CHAT.cfg && CHAT.cfg.PhoneNumber) || '16255';
+          const site = (CHAT.cfg && CHAT.cfg.WebsiteURL) || 'www.ificbank.com.bd';
+          const fallbackHtml = (r && r.html) ? r.html : chatFormat('দুঃখিত, এই প্রশ্নের উত্তর পাওয়া যায়নি। কল করুন ' + phone + ' নম্বরে অথবা ভিজিট করুন ' + site);
+          cbAddBot(fallbackHtml, (r && r.chips) || chatStartChips());
+        }
+      }, 350);
+    });
+  }
+
+  function cbOpen(){
+    cbPanel.classList.add('open');
+    if (!CHAT.started){
+      CHAT.started = true;
+      cbTyping(true);
+      chatLoad(function(){
+        setTimeout(function(){
+          cbTyping(false);
+          cbAddBot(chatFormat((CHAT.cfg && CHAT.cfg.ChatbotGreeting) || 'স্বাগতম! আমি আপনার সহায়ক। রেট, স্কিম বা ক্যালকুলেটর সম্পর্কে প্রশ্ন করুন, অথবা নিচের বাটন বেছে নিন।'), chatStartChips());
+        }, 350);
+      });
+    }
+    setTimeout(function(){ cbInput.focus(); }, 80);
+  }
+
+  (function chatInit(){
+    const fab = document.createElement('button');
+    fab.type = 'button'; fab.className = 'cb-fab'; fab.setAttribute('aria-label', 'চ্যাট খুলুন'); fab.innerHTML = CB_ICON_CHAT;
+
+    cbPanel = document.createElement('div');
+    cbPanel.className = 'cb-panel';
+    cbPanel.setAttribute('role', 'dialog');
+    cbPanel.setAttribute('aria-label', 'প্রশ্ন-উত্তর সহায়ক');
+    cbPanel.innerHTML =
+      '<div class="cb-head"><div class="cb-avatar">' + CB_ICON_BOT + '</div>' +
+      '<div class="cb-title"><b>প্রশ্ন-উত্তর সহায়ক</b><span>রেট, স্কিম ও ক্যালকুলেটর বিষয়ে জানুন</span></div>' +
+      '<button type="button" class="cb-close" aria-label="বন্ধ করুন">×</button></div>' +
+      '<div class="cb-msgs" aria-live="polite"></div>' +
+      '<div class="cb-inputbar"><input type="text" maxlength="200" placeholder="আপনার প্রশ্ন লিখুন…" aria-label="আপনার প্রশ্ন">' +
+      '<button type="button" class="cb-send" aria-label="পাঠান">' + CB_ICON_SEND + '</button></div>' +
+      '<div class="cb-note">উত্তর সাধারণ তথ্যের জন্য — চূড়ান্ত তথ্য ব্যাংক থেকে নিশ্চিত করুন।</div>';
+
+    document.body.appendChild(cbPanel);
+    document.body.appendChild(fab);
+    cbMsgs = cbPanel.querySelector('.cb-msgs');
+    cbInput = cbPanel.querySelector('input');
+
+    fab.addEventListener('click', function(){
+      if (cbPanel.classList.contains('open')) cbPanel.classList.remove('open'); else cbOpen();
+    });
+    cbPanel.querySelector('.cb-close').addEventListener('click', function(){ cbPanel.classList.remove('open'); });
+    cbPanel.querySelector('.cb-send').addEventListener('click', function(){ cbSend(); });
+    cbInput.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); cbSend(); } });
+    cbMsgs.addEventListener('click', function(e){
+      const chip = e.target.closest ? e.target.closest('.cb-chip') : null;
+      if (chip) cbSend(chip.textContent);
+    });
+    setTimeout(function(){ chatLoad(function(){}); }, 3000);
+  })();
+</script>
+
+</body>
+</html>
