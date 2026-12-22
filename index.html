@@ -376,7 +376,7 @@ input[type="number"]{
 
   /* CHATBOT */
   .cb-fab{
-    position:fixed;right:18px;bottom:18px;z-index:1000;flex:none;
+    position:fixed;right:48px;bottom:18px;z-index:1000;flex:none;
     width:60px;height:60px;padding:0;border-radius:50%;cursor:pointer;
     display:flex;align-items:center;justify-content:center;
     background:linear-gradient(135deg,#ffe9a8 0%,#efc965 45%,#d4a843 100%);
@@ -387,9 +387,9 @@ input[type="number"]{
   .cb-fab:hover{transform:scale(1.06);}
   .cb-fab svg{width:28px;height:28px;}
   .cb-panel{
-    position:fixed;right:18px;bottom:92px;z-index:1000;
+    position:fixed;right:18px;bottom:122px;z-index:1000;
     width:380px;max-width:calc(100vw - 24px);
-    height:560px;max-height:calc(100vh - 120px);
+    height:560px;max-height:calc(100vh - 150px);
     display:none;flex-direction:column;overflow:hidden;
     background:linear-gradient(180deg,#1a1d24,#0d0f13);
     border:1px solid rgba(255,255,255,.11);border-radius:22px;
@@ -451,9 +451,10 @@ input[type="number"]{
   .cb-note{padding:0 14px 10px;background:#0b0d10;font-size:11px;color:#6f7a89;text-align:center;}
 
   @media (max-width:520px){
-    .cb-panel{left:10px;right:10px;width:auto;max-width:none;bottom:88px;height:calc(100vh - 110px);max-height:none;}
-    .cb-fab{right:14px;bottom:14px;}
-  }
+  .cb-panel{left:10px;right:10px;width:auto;max-width:none;bottom:118px;height:calc(100vh - 140px);max-height:none;}
+  .cb-fab{right:14px;bottom:44px;}
+}
+
 </style>
 </head>
 <body>
